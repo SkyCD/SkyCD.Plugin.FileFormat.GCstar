@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <ItemGroup>
+        <PackageReference Include="SkyCD.SDK" Version="[$(SkyCdSdkVersion)]" />
+    </ItemGroup>
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>disable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <Company>SkyCD</Company>
+        <Authors>SkyCD</Authors>
+        <AssemblyTitle>GCstar Collection</AssemblyTitle>
+    </PropertyGroup>
+    <PropertyGroup>
+        <Version>0.1.0</Version>
+        <PackageId>SkyCD.Plugin.FileFormat.GCstar</PackageId>
+        <Description>Import GCstar collection exports. Original application https://www.gcstar.org/</Description>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <PackageLicenseFile>LICENSE</PackageLicenseFile>
+        <PackageProjectUrl>https://github.com/SkyCD/SkyCD.Plugin.FileFormat.GCstar</PackageProjectUrl>
+        <RepositoryUrl>https://github.com/SkyCD/SkyCD.Plugin.FileFormat.GCstar</RepositoryUrl>
+    </PropertyGroup>
+    <ItemGroup>
+        <None Include="../../README.md;../../LICENSE" Pack="true" PackagePath="/" />
+    </ItemGroup>
+</Project>
