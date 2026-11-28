@@ -11,9 +11,9 @@
         <AssemblyTitle>GCstar Collection</AssemblyTitle>
     </PropertyGroup>
     <PropertyGroup>
-        <Version>0.1.0</Version>
+        <Version>0.1.1</Version>
         <PackageId>SkyCD.Plugin.FileFormat.GCstar</PackageId>
-        <Description>Import GCstar collection exports. Original application https://www.gcstar.org/</Description>
+        <Description>Import GCstar collection exports.</Description>
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <PackageLicenseFile>LICENSE</PackageLicenseFile>
         <PackageProjectUrl>https://github.com/SkyCD/SkyCD.Plugin.FileFormat.GCstar</PackageProjectUrl>
