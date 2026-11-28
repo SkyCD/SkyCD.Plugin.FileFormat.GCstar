@@ -2,7 +2,7 @@
 
 Import GCstar collection exports.
 
-[Visit the GCstar project](https://www.gcstar.org/).
+[Visit the GCstar project](https://gitlab.com/GCstar/GCstar).
 
 ## Install and use
 
