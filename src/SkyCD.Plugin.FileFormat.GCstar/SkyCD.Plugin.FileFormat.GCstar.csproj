@@ -11,15 +11,15 @@
         <AssemblyTitle>GCstar Collection</AssemblyTitle>
     </PropertyGroup>
     <PropertyGroup>
-        <Version>0.1.1</Version>
+        <Version>0.1.2</Version>
         <PackageId>SkyCD.Plugin.FileFormat.GCstar</PackageId>
         <Description>Import GCstar collection exports.</Description>
         <PackageReadmeFile>README.md</PackageReadmeFile>
-        <PackageLicenseFile>LICENSE</PackageLicenseFile>
+        <PackageLicenseExpression>MIT</PackageLicenseExpression>
         <PackageProjectUrl>https://github.com/SkyCD/SkyCD.Plugin.FileFormat.GCstar</PackageProjectUrl>
         <RepositoryUrl>https://github.com/SkyCD/SkyCD.Plugin.FileFormat.GCstar</RepositoryUrl>
     </PropertyGroup>
     <ItemGroup>
-        <None Include="../../README.md;../../LICENSE" Pack="true" PackagePath="/" />
+        <None Include="../../README.md;../../LICENSE;../../NOTICE-SkyCD-BSD-2-Clause.txt" Pack="true" PackagePath="/" />
     </ItemGroup>
 </Project>
