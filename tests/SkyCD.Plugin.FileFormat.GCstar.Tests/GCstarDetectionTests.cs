@@ -1,3 +1,6 @@
+using System.Linq;
+using SkyCD.SDK.Capabilities.Catalog;
+using SkyCD.Plugin.FileFormat.GCstar.Exceptions;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -13,7 +16,7 @@ namespace SkyCD.Plugin.FileFormat.GCstar.Tests;
 
 public sealed class GCstarDetectionTests
 {
-    private readonly GCstarPlugin plugin = new();
+    private readonly GCstarPlugin plugin = new(new RecordingTranslationRegistry());
 
     private static MemoryStream ToStream(string xml) =>
         new(Encoding.UTF8.GetBytes(xml));
@@ -94,95 +97,28 @@ public sealed class GCstarDetectionTests
     }
 
     [Fact]
-    public async Task ReadAsync_MoviesFixture_ReturnsDocumentWithRows()
+    public async Task ReadAsync_MoviesFixtureReturnsRecordsAndSummary()
     {
-        var fixturePath = Path.Combine(AppContext.BaseDirectory, "Fixtures", "GCstar", "movies.gcs");
-        await using var stream = File.OpenRead(fixturePath);
-        var progress = new RecordingProgress();
+        var result = plugin.ReadAsync(FixturePath("movies.gcs"));
+        var rows = await result.Records.ToListAsync();
 
-        var result = await plugin.ReadAsync(new FileFormatReadRequest
-        {
-            Source = stream,
-            FormatId = "gcstar",
-            FileName = "movies.gcs",
-            Progress = progress
-        });
-
-        Assert.True(result.Success, result.Error);
-        var document = Assert.IsType<GCstarReportDocument>(result.Payload);
-        Assert.Equal(3, document.Count);
-        Assert.Contains(100, progress.Values);
+        var media = Assert.Single(rows, row => row.Kind == CatalogRecordKind.Media);
+        Assert.Equal(3, rows.Count);
+        Assert.All(rows.Where(row => row.Kind == CatalogRecordKind.File),
+            row => Assert.Equal(media.Id, row.ParentId));
+        Assert.IsType<GCstarImportSummary>(result.Metadata["importSummary"]);
     }
 
-    [Fact]
-    public async Task ReadAsync_WrongRoot_ReturnsFailure()
+    [Theory]
+    [InlineData("wrong-root.xml", typeof(GCstarUnsupportedSchemaException))]
+    [InlineData("nested-item.gcs", typeof(GCstarNestedItemException))]
+    [InlineData("empty.gcs", typeof(GCstarEmptyReportException))]
+    public async Task ReadAsync_PreservesTypedImportFailures(string fileName, Type exceptionType)
     {
-        var fixturePath = Path.Combine(AppContext.BaseDirectory, "Fixtures", "GCstar", "wrong-root.xml");
-        await using var stream = File.OpenRead(fixturePath);
-
-        var result = await plugin.ReadAsync(new FileFormatReadRequest
-        {
-            Source = stream,
-            FormatId = "gcstar",
-            FileName = "wrong-root.xml"
-        });
-
-        Assert.False(result.Success);
-        Assert.Contains("GCstar", result.Error);
+        var result = plugin.ReadAsync(FixturePath(fileName));
+        await Assert.ThrowsAsync(exceptionType, async () => await result.Records.ToListAsync());
     }
 
-    [Fact]
-    public async Task ReadAsync_NestedItem_ReturnsFailure()
-    {
-        var fixturePath = Path.Combine(AppContext.BaseDirectory, "Fixtures", "GCstar", "nested-item.gcs");
-        await using var stream = File.OpenRead(fixturePath);
-
-        var result = await plugin.ReadAsync(new FileFormatReadRequest
-        {
-            Source = stream,
-            FormatId = "gcstar",
-            FileName = "nested-item.gcs"
-        });
-
-        Assert.False(result.Success);
-        Assert.Contains("malformed", result.Error);
-    }
-
-    [Fact]
-    public async Task ReadAsync_EmptyCollection_ReturnsFailure()
-    {
-        var fixturePath = Path.Combine(AppContext.BaseDirectory, "Fixtures", "GCstar", "empty.gcs");
-        await using var stream = File.OpenRead(fixturePath);
-
-        var result = await plugin.ReadAsync(new FileFormatReadRequest
-        {
-            Source = stream,
-            FormatId = "gcstar",
-            FileName = "empty.gcs"
-        });
-
-        Assert.False(result.Success);
-        Assert.Contains("no catalog entries", result.Error);
-    }
-
-    [Fact]
-    public async Task WriteAsync_IsNotSupported()
-    {
-        await using var target = new MemoryStream();
-        var result = await plugin.WriteAsync(new FileFormatWriteRequest
-        {
-            Target = target,
-            FormatId = "gcstar",
-            Payload = new object()
-        });
-
-        Assert.False(result.Success);
-    }
-
-    private sealed class RecordingProgress : IProgress<int>
-    {
-        public List<int> Values { get; } = [];
-
-        public void Report(int value) => Values.Add(value);
-    }
+    private static string FixturePath(string name) =>
+        Path.Combine(AppContext.BaseDirectory, "Fixtures", "GCstar", name);
 }
