@@ -1,0 +1,13 @@
+exceptions:
+  sky_cd:
+    plugin:
+      file_format:
+        g_cstar:
+          exceptions:
+            g_cstar_depth_limit_exception: "The catalog exceeds a supported processing limit."
+            g_cstar_empty_report_exception: "The catalog contains no usable entries."
+            g_cstar_item_limit_exception: "The catalog exceeds a supported processing limit."
+            g_cstar_missing_collection_root_exception: "A required part of the catalog is missing."
+            g_cstar_nested_item_exception: "The catalog contains an unexpected nested item."
+            g_cstar_unsupported_schema_exception: "The catalog format or version is unsupported."
+            g_cstar_xml_parse_exception: "The catalog structure could not be read."

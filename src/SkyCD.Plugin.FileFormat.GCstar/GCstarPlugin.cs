@@ -1,7 +1,10 @@
+using SkyCD.SDK.Localization;
+using SkyCD.SDK.Capabilities.Catalog;
+using System.Runtime.CompilerServices;
+using System.Collections.Generic;
 using System;
 using System.IO;
 using System.Threading;
-using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.FileFormats;
 using SkyCD.Plugin.FileFormat.GCstar.Import;
 using SkyCD.Plugin.FileFormat.GCstar.Parsing;
@@ -11,8 +14,15 @@ namespace SkyCD.Plugin.FileFormat.GCstar;
 /// <summary>
 /// File format capability plugin for importing GCstar collection exports (read-only).
 /// </summary>
-public sealed class GCstarPlugin : IFileFormatPluginCapability, IContentAwareFileFormatCapability
+public sealed class GCstarPlugin : IFileReader, IContentAwareFileFormatCapability
 {
+    public GCstarPlugin(ITranslationRegistry registry)
+    {
+        ArgumentNullException.ThrowIfNull(registry);
+        registry.RegisterCatalog(new EmbeddedTranslationCatalog(typeof(GCstarPlugin).Assembly,
+            "SkyCD.Plugin.FileFormat.GCstar.Translations."));
+    }
+
     public FileFormatDescriptor SupportedFormat =>
         new(
             FormatId: "gcstar",
@@ -56,61 +66,35 @@ public sealed class GCstarPlugin : IFileFormatPluginCapability, IContentAwareFil
         }
     }
 
-    public Task<FileFormatReadResult> ReadAsync(
-        FileFormatReadRequest request,
-        CancellationToken cancellationToken = default)
+    public FileReadResult ReadAsync(string sourcePath, CancellationToken cancellationToken = default)
     {
-        try
-        {
-            var initialPosition = request.Source.CanSeek ? request.Source.Position : -1;
-            try
-            {
-                if (request.Source.CanSeek &&
-                    !GCstarRecognizer.IsGCstarCollection(request.Source))
-                {
-                    throw new Exceptions.GCstarUnsupportedSchemaException("not a GCstar collection export");
-                }
-            }
-            finally
-            {
-                if (initialPosition >= 0 && request.Source.CanSeek)
-                {
-                    request.Source.Position = initialPosition;
-                }
-            }
-
-            request.Progress?.Report(10);
-
-            var parseResult = GCstarParser.Parse(request.Source, cancellationToken);
-            request.Progress?.Report(50);
-
-            var document = GCstarHierarchyBuilder.Compose(parseResult);
-            request.Progress?.Report(100);
-
-            return Task.FromResult(new FileFormatReadResult
-            {
-                Success = true,
-                Payload = document
-            });
-        }
-        catch (Exception exception)
-        {
-            return Task.FromResult(new FileFormatReadResult
-            {
-                Success = false,
-                Error = exception.Message
-            });
-        }
+        var metadata = new Dictionary<string, object?>(StringComparer.Ordinal);
+        return new FileReadResult(ReadRecordsAsync(sourcePath, metadata, cancellationToken), metadata);
     }
 
-    public Task<FileFormatWriteResult> WriteAsync(
-        FileFormatWriteRequest request,
-        CancellationToken cancellationToken = default)
+    private static async IAsyncEnumerable<CatalogRecord> ReadRecordsAsync(
+        string sourcePath, Dictionary<string, object?> metadata, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
-        return Task.FromResult(new FileFormatWriteResult
+        cancellationToken.ThrowIfCancellationRequested();
+        await using var stream = File.OpenRead(sourcePath);
+
+        if (!GCstarRecognizer.IsGCstarCollection(stream))
+            throw new Exceptions.GCstarUnsupportedSchemaException("not a GCstar collection export");
+
+        stream.Position = 0;
+        var document = GCstarHierarchyBuilder.Compose(GCstarParser.Parse(stream, cancellationToken));
+        metadata["importSummary"] = document.Summary;
+        foreach (var row in document.Rows)
         {
-            Success = false,
-            Error = "GCstar collection export is not supported. Format is read-only."
-        });
+            cancellationToken.ThrowIfCancellationRequested();
+            yield return new CatalogRecord((string)row["nodeId"]!, (string)row["name"]!,
+                (string)row["kind"]! == "media" ? CatalogRecordKind.Media : CatalogRecordKind.File)
+            {
+                ParentId = (string?)row["parentId"],
+                Size = Convert.ToInt64(row["sizeBytes"], System.Globalization.CultureInfo.InvariantCulture),
+                ChildrenCount = Convert.ToInt64(row.GetValueOrDefault("childrenCount"), System.Globalization.CultureInfo.InvariantCulture),
+                Properties = (IReadOnlyDictionary<string, object?>)row["properties"]!
+            };
+        }
     }
 }

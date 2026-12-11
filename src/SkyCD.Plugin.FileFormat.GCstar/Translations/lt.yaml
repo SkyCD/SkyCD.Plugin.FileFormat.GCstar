@@ -1,0 +1,13 @@
+exceptions:
+  sky_cd:
+    plugin:
+      file_format:
+        g_cstar:
+          exceptions:
+            g_cstar_depth_limit_exception: "Katalogas viršija palaikomą apdorojimo ribą."
+            g_cstar_empty_report_exception: "Kataloge nėra tinkamų įrašų."
+            g_cstar_item_limit_exception: "Katalogas viršija palaikomą apdorojimo ribą."
+            g_cstar_missing_collection_root_exception: "Trūksta būtinos katalogo dalies."
+            g_cstar_nested_item_exception: "Kataloge yra nenumatytas įdėtasis įrašas."
+            g_cstar_unsupported_schema_exception: "Katalogo formatas arba versija nepalaikoma."
+            g_cstar_xml_parse_exception: "Nepavyko nuskaityti katalogo struktūros."
