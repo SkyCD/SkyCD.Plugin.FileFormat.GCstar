@@ -50,7 +50,7 @@ public static class GCstarParser
         }
         catch (Exception exception) when (exception is XmlException or IOException or NotSupportedException or ArgumentException)
         {
-            throw new GCstarMalformedDocumentException(exception.Message, exception);
+            throw new GCstarXmlParseException(exception);
         }
     }
 
@@ -83,8 +83,7 @@ public static class GCstarParser
                 case XmlNodeType.Element:
                     if (reader.Depth > MaxDepth)
                     {
-                        throw new GCstarMalformedDocumentException(
-                            $"GCstar collection nesting exceeds the maximum supported depth of {MaxDepth}.");
+                        throw new GCstarDepthLimitException(MaxDepth);
                     }
 
                     if (!rootSeen)
@@ -112,13 +111,12 @@ public static class GCstarParser
                     {
                         if (inItem)
                         {
-                            throw new GCstarMalformedDocumentException("Nested ITEM elements are not supported.");
+                            throw new GCstarNestedItemException();
                         }
 
                         if (itemsSeen >= MaxItems)
                         {
-                            throw new GCstarMalformedDocumentException(
-                                $"GCstar collection exceeds the maximum supported item count of {MaxItems}.");
+                            throw new GCstarItemLimitException(MaxItems);
                         }
 
                         inItem = true;
@@ -218,7 +216,7 @@ public static class GCstarParser
 
         if (!rootSeen)
         {
-            throw new GCstarMalformedDocumentException("XML document has no collection root element.");
+            throw new GCstarMissingCollectionRootException();
         }
 
         if (items.TrueForAll(static item => item is null))
