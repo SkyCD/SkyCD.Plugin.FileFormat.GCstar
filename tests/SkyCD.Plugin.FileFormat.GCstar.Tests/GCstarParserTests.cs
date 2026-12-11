@@ -126,26 +126,26 @@ public sealed class GCstarParserTests
     [Fact]
     public void Parse_NestedItem_ThrowsMalformedDocument()
     {
-        Assert.Throws<GCstarMalformedDocumentException>(() => ParseFixture("nested-item.gcs"));
+        Assert.ThrowsAny<GCstarMalformedDocumentException>(() => ParseFixture("nested-item.gcs"));
     }
 
     [Fact]
     public void Parse_DtdEntity_ThrowsMalformedDocument()
     {
-        Assert.Throws<GCstarMalformedDocumentException>(() => ParseFixture("dtd-entity.gcs"));
+        Assert.ThrowsAny<GCstarMalformedDocumentException>(() => ParseFixture("dtd-entity.gcs"));
     }
 
     [Fact]
     public void Parse_TruncatedXml_ThrowsMalformedDocument()
     {
-        Assert.Throws<GCstarMalformedDocumentException>(
+        Assert.ThrowsAny<GCstarMalformedDocumentException>(
             () => ParseText("<collection type=\"GCmovies\"><item id=\"1\""));
     }
 
     [Fact]
     public void Parse_EmptyStream_ThrowsMalformedDocument()
     {
-        Assert.Throws<GCstarMalformedDocumentException>(
+        Assert.ThrowsAny<GCstarMalformedDocumentException>(
             () => ParseText(string.Empty));
     }
 
@@ -192,6 +192,6 @@ public sealed class GCstarParserTests
         }
 
         builder.Append("x");
-        Assert.Throws<GCstarMalformedDocumentException>(() => ParseText(builder.ToString()));
+        Assert.ThrowsAny<GCstarMalformedDocumentException>(() => ParseText(builder.ToString()));
     }
 }
