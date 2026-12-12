@@ -13,6 +13,8 @@ public sealed class GCstarReportDocument(
 {
     public GCstarImportSummary Summary { get; } = summary;
 
+    public IReadOnlyDictionary<string, object?> CollectionMetadata { get; init; } = new Dictionary<string, object?>();
+
     public IReadOnlyList<Dictionary<string, object?>> Rows { get; } = rows;
 
     public int Count => Rows.Count;

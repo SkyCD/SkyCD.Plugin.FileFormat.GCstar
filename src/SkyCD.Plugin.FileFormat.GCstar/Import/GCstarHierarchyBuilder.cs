@@ -8,7 +8,7 @@ namespace SkyCD.Plugin.FileFormat.GCstar.Import;
 
 /// <summary>
 /// Maps a parsed GCstar collection onto catalog rows consumed by the normal
-/// catalog loader (root media node plus one leaf row per kept item).
+/// catalog loader (one root-level row per kept item).
 /// Values are typed generically: numbers stay numeric (no leading-zero loss),
 /// flag fields become "true"/"false", date-like fields keep raw text plus an
 /// ISO normalized twin, and multi-value fields become string lists. Unknown
@@ -40,7 +40,6 @@ public static class GCstarHierarchyBuilder
     {
         var rows = new List<Dictionary<string, object?>>();
         var usedNodeIds = new HashSet<string>(StringComparer.Ordinal);
-        const string rootNodeId = "gcstar:collection";
 
         var rootProperties = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
         if (!string.IsNullOrWhiteSpace(parseResult.CollectionType))
@@ -92,19 +91,12 @@ public static class GCstarHierarchyBuilder
 
         rootProperties["ItemCount"] = keptItems.ToString(CultureInfo.InvariantCulture);
 
-        var rootRow = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
+        var collectionMetadata = new Dictionary<string, object?>(StringComparer.Ordinal)
         {
-            ["nodeId"] = rootNodeId,
-            ["parentId"] = null,
-            ["kind"] = "media",
-            ["name"] = string.IsNullOrWhiteSpace(parseResult.CollectionName)
-                ? "GCstar Collection"
-                : parseResult.CollectionName,
+            ["name"] = parseResult.CollectionName,
             ["sizeBytes"] = ComputeTotalInstallSize(parseResult),
-            ["childrenCount"] = (long)keptItems,
             ["properties"] = rootProperties
         };
-        rows.Add(rootRow);
 
         var fileCount = 0;
         foreach (var item in parseResult.Items)
@@ -115,12 +107,12 @@ public static class GCstarHierarchyBuilder
             }
 
             fileCount++;
-            rows.Add(BuildItemRow(item, rootNodeId, usedNodeIds));
+            rows.Add(BuildItemRow(item, usedNodeIds));
         }
 
         var summary = new GCstarImportSummary
         {
-            Volumes = 1,
+            Volumes = 0,
             Files = fileCount,
             SkippedRows = parseResult.SkippedItemsCount,
             CollectionType = parseResult.CollectionType,
@@ -138,12 +130,11 @@ public static class GCstarHierarchyBuilder
             summary.Notes.Add(reason);
         }
 
-        return new GCstarReportDocument(rows, summary);
+        return new GCstarReportDocument(rows, summary) { CollectionMetadata = collectionMetadata };
     }
 
     private static Dictionary<string, object?> BuildItemRow(
         GCstarItem item,
-        string parentNodeId,
         HashSet<string> usedNodeIds)
     {
         var id = TryGetField(item.Fields, "id", out var rawId) && !string.IsNullOrWhiteSpace(rawId)
@@ -188,7 +179,7 @@ public static class GCstarHierarchyBuilder
         return new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
         {
             ["nodeId"] = nodeId,
-            ["parentId"] = parentNodeId,
+            ["parentId"] = null,
             ["kind"] = "file",
             ["name"] = name,
             ["sizeBytes"] = sizeBytes,

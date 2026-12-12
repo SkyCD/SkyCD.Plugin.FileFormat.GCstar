@@ -28,20 +28,15 @@ public sealed class GCstarHierarchyBuilderTests
         Assert.IsType<Dictionary<string, object?>>(row["properties"]);
 
     [Fact]
-    public void Compose_MoviesFixture_BuildsRootMediaNode()
+    public void Compose_MoviesFixture_PreservesCollectionMetadataWithoutAWrapper()
     {
         var document = ComposeFixture("movies.gcs");
 
-        Assert.Equal(3, document.Count);
-        var root = document.Rows[0];
-        Assert.Equal("gcstar:collection", root["nodeId"]);
-        Assert.Null(root["parentId"]);
-        Assert.Equal("media", root["kind"]);
-        Assert.Equal("My Movies", root["name"]);
-        Assert.Equal(734003200L, root["sizeBytes"]);
-        Assert.Equal(2L, root["childrenCount"]);
-
-        var properties = PropertiesOf(root);
+        Assert.Equal(2, document.Count);
+        Assert.All(document.Rows, row => Assert.Null(row["parentId"]));
+        Assert.Equal("My Movies", document.CollectionMetadata["name"]);
+        Assert.Equal(734003200L, document.CollectionMetadata["sizeBytes"]);
+        var properties = Assert.IsType<Dictionary<string, object?>>(document.CollectionMetadata["properties"]);
         Assert.Equal("GCmovies", properties["CollectionType"]);
         Assert.Equal("1.6.1", properties["FormatVersion"]);
         Assert.Equal("tester", properties["owner"]);
@@ -89,7 +84,7 @@ public sealed class GCstarHierarchyBuilderTests
         var row = RowByName(document, "Half-Life 2");
 
         Assert.Equal("gcstar:item:2", row["nodeId"]);
-        Assert.Equal("gcstar:collection", row["parentId"]);
+        Assert.Null(row["parentId"]);
         Assert.Equal("file", row["kind"]);
         Assert.Equal(734003200L, row["sizeBytes"]);
 
@@ -111,7 +106,7 @@ public sealed class GCstarHierarchyBuilderTests
     {
         var document = ComposeFixture("movies.gcs");
 
-        Assert.Equal(1, document.Summary.Volumes);
+        Assert.Equal(0, document.Summary.Volumes);
         Assert.Equal(2, document.Summary.Files);
         Assert.Equal(2, document.Summary.SkippedRows);
         Assert.Equal("GCmovies", document.Summary.CollectionType);
@@ -122,14 +117,15 @@ public sealed class GCstarHierarchyBuilderTests
     }
 
     [Fact]
-    public void Compose_BooksFixture_UsesInformationNameForRoot()
+    public void Compose_BooksFixture_PreservesCollectionNameAndRootItem()
     {
         var document = ComposeFixture("gcstar-books-minimal.gcs");
 
-        Assert.Equal(2, document.Count);
-        Assert.Equal("Bedside Books", document.Rows[0]["name"]);
-        var item = PropertiesOf(document.Rows[1]);
-        Assert.Equal("The Hobbit", document.Rows[1]["name"]);
+        Assert.Single(document.Rows);
+        Assert.Equal("Bedside Books", document.CollectionMetadata["name"]);
+        var item = PropertiesOf(document.Rows[0]);
+        Assert.Equal("The Hobbit", document.Rows[0]["name"]);
+        Assert.Null(document.Rows[0]["parentId"]);
         Assert.Equal("Bilbo leaves the Shire.", item["Description"]);
         Assert.Equal("First edition dust jacket notes.", item["Secrets"]);
     }
@@ -153,7 +149,7 @@ public sealed class GCstarHierarchyBuilderTests
 
         var document = GCstarHierarchyBuilder.Compose(parseResult);
 
-        var nodeIds = document.Rows.Skip(1).Select(row => (string)row["nodeId"]!).ToList();
+        var nodeIds = document.Rows.Select(row => (string)row["nodeId"]!).ToList();
         Assert.Equal(2, nodeIds.Distinct(StringComparer.Ordinal).Count());
     }
 }
