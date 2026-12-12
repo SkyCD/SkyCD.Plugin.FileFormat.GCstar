@@ -84,6 +84,7 @@ public sealed class GCstarPlugin : IFileReader, IContentAwareFileFormatCapabilit
         stream.Position = 0;
         var document = GCstarHierarchyBuilder.Compose(GCstarParser.Parse(stream, cancellationToken));
         metadata["importSummary"] = document.Summary;
+        metadata["gcstar.collection"] = document.CollectionMetadata;
         foreach (var row in document.Rows)
         {
             cancellationToken.ThrowIfCancellationRequested();

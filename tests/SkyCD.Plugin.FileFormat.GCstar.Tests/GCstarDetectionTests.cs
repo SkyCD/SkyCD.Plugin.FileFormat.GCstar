@@ -102,10 +102,14 @@ public sealed class GCstarDetectionTests
         var result = plugin.ReadAsync(FixturePath("movies.gcs"));
         var rows = await result.Records.ToListAsync();
 
-        var media = Assert.Single(rows, row => row.Kind == CatalogRecordKind.Media);
-        Assert.Equal(3, rows.Count);
-        Assert.All(rows.Where(row => row.Kind == CatalogRecordKind.File),
-            row => Assert.Equal(media.Id, row.ParentId));
+        Assert.Equal(2, rows.Count);
+        Assert.All(rows, row =>
+        {
+            Assert.Equal(CatalogRecordKind.File, row.Kind);
+            Assert.Null(row.ParentId);
+        });
+        var collection = Assert.IsAssignableFrom<IReadOnlyDictionary<string, object?>>(result.Metadata["gcstar.collection"]);
+        Assert.Equal("My Movies", collection["name"]);
         Assert.IsType<GCstarImportSummary>(result.Metadata["importSummary"]);
     }
 
