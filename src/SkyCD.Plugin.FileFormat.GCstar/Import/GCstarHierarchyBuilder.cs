@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using SkyCD.Plugin.FileFormat.GCstar.Models;
+using Humanizer;
 
 namespace SkyCD.Plugin.FileFormat.GCstar.Import;
 
@@ -361,10 +362,10 @@ public static class GCstarHierarchyBuilder
         return normalized switch
         {
             "b" or "byte" or "bytes" => 1L,
-            "kb" or "k" or "kib" => 1024L,
-            "mb" or "m" or "mib" => 1024L * 1024,
-            "gb" or "g" or "gib" => 1024L * 1024 * 1024,
-            "tb" or "t" or "tib" => 1024L * 1024 * 1024 * 1024,
+            "kb" or "k" or "kib" => (long)1.Kilobytes().Bytes,
+            "mb" or "m" or "mib" => (long)1.Megabytes().Bytes,
+            "gb" or "g" or "gib" => (long)1.Gigabytes().Bytes,
+            "tb" or "t" or "tib" => (long)1.Terabytes().Bytes,
             _ => 1L
         };
     }
