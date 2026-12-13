@@ -130,6 +130,28 @@ public sealed class GCstarHierarchyBuilderTests
         Assert.Equal("First edition dust jacket notes.", item["Secrets"]);
     }
 
+    [Theory]
+    [InlineData("1054", " GiB ", 1_131_723_882_496L)]
+    [InlineData("1.5e-1", "k", 153L)]
+    [InlineData("12.9", "unknown", 12L)]
+    [InlineData("1,054", "GB", 0L)]
+    public void Compose_ConvertsInstallationSizeFields(string amount, string unit, long expected)
+    {
+        var item = new GCstarItem(0, new Dictionary<string, string>
+        {
+            ["id"] = "1",
+            ["__name"] = "Game",
+            ["installationsize"] = amount,
+            ["installationsizeunit"] = unit
+        }, new Dictionary<string, string>());
+        var parseResult = new GCstarParseResult("GCgames", "1", "Games", new Dictionary<string, string>(), [item], [], 0, []);
+
+        var document = GCstarHierarchyBuilder.Compose(parseResult);
+
+        Assert.Equal(expected, Assert.Single(document.Rows)["sizeBytes"]);
+        Assert.Equal(expected, document.CollectionMetadata["sizeBytes"]);
+    }
+
     [Fact]
     public void Compose_DuplicateIds_ProducesUniqueNodeIds()
     {

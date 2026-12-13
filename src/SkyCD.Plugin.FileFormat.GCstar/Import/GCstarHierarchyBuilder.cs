@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text.RegularExpressions;
+using SkyCD.Text.Formatting;
 using SkyCD.Plugin.FileFormat.GCstar.Models;
 
 namespace SkyCD.Plugin.FileFormat.GCstar.Import;
@@ -318,21 +319,10 @@ public static class GCstarHierarchyBuilder
 
     private static long ComputeItemInstallSizeBytes(Dictionary<string, string> fields)
     {
-        if (!TryGetField(fields, "installationsize", out var sizeText)
-            || !double.TryParse(sizeText.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var size)
-            || size < 0)
-        {
-            return 0L;
-        }
-
-        var multiplier = 1L;
-        if (TryGetField(fields, "installationsizeunit", out var unit))
-        {
-            multiplier = UnitMultiplier(unit);
-        }
-
-        var bytes = size * multiplier;
-        return bytes > long.MaxValue ? long.MaxValue : (long)bytes;
+        TryGetField(fields, "installationsize", out var amount);
+        TryGetField(fields, "installationsizeunit", out var unit);
+        return ByteSizeParser.TryParseBytes(amount.Trim(), unit, out var bytes, NumberStyles.Float,
+            MidpointRounding.ToZero, clampOverflow: true, unknownUnitAsBytes: true) ? bytes : 0;
     }
 
     private static long ComputeTotalInstallSize(GCstarParseResult parseResult)
@@ -353,20 +343,6 @@ public static class GCstarHierarchyBuilder
         }
 
         return total;
-    }
-
-    private static long UnitMultiplier(string unit)
-    {
-        var normalized = unit.Trim().ToLowerInvariant();
-        return normalized switch
-        {
-            "b" or "byte" or "bytes" => 1L,
-            "kb" or "k" or "kib" => 1024L,
-            "mb" or "m" or "mib" => 1024L * 1024,
-            "gb" or "g" or "gib" => 1024L * 1024 * 1024,
-            "tb" or "t" or "tib" => 1024L * 1024 * 1024 * 1024,
-            _ => 1L
-        };
     }
 
     private static bool TryGetField(Dictionary<string, string> fields, string name, out string value)
