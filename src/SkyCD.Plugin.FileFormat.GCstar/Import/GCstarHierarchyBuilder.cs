@@ -2,8 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text.RegularExpressions;
+using SkyCD.Text.Formatting;
 using SkyCD.Plugin.FileFormat.GCstar.Models;
-using Humanizer;
 
 namespace SkyCD.Plugin.FileFormat.GCstar.Import;
 
@@ -319,24 +319,10 @@ public static class GCstarHierarchyBuilder
 
     private static long ComputeItemInstallSizeBytes(Dictionary<string, string> fields)
     {
-        if (!TryGetField(fields, "installationsize", out var sizeText)
-            || !double.TryParse(sizeText.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var size)
-            || size < 0)
-        {
-            return 0L;
-        }
-
+        TryGetField(fields, "installationsize", out var amount);
         TryGetField(fields, "installationsizeunit", out var unit);
-        var bytes = unit.Trim().ToLowerInvariant() switch
-        {
-            "kb" or "k" or "kib" => size.Kilobytes().Bytes,
-            "mb" or "m" or "mib" => size.Megabytes().Bytes,
-            "gb" or "g" or "gib" => size.Gigabytes().Bytes,
-            "tb" or "t" or "tib" => size.Terabytes().Bytes,
-            _ => size
-        };
-
-        return bytes > long.MaxValue ? long.MaxValue : (long)bytes;
+        return ByteSizeParser.TryParseBytes(amount.Trim(), unit, out var bytes, NumberStyles.Float,
+            MidpointRounding.ToZero, clampOverflow: true, unknownUnitAsBytes: true) ? bytes : 0;
     }
 
     private static long ComputeTotalInstallSize(GCstarParseResult parseResult)

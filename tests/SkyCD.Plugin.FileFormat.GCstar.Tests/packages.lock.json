@@ -73,6 +73,14 @@
           "Microsoft.TestPlatform.ObjectModel": "18.11.0"
         }
       },
+      "SkyCD.Text.Formatting": {
+        "type": "Transitive",
+        "resolved": "1.0.0",
+        "contentHash": "jRX21qFUEcmetn6oPSZnAfHcKZpUWp/96tEvDBk8Fx4CFNf5u7Ni9+k7mwIsO7aKJdHzoZv1QwypajXnzKzuVA==",
+        "dependencies": {
+          "Humanizer.Core": "3.0.10"
+        }
+      },
       "xunit.abstractions": {
         "type": "Transitive",
         "resolved": "2.0.3",
@@ -116,8 +124,8 @@
       "skycd.plugin.fileformat.gcstar": {
         "type": "Project",
         "dependencies": {
-          "Humanizer.Core": "[3.0.10, )",
-          "SkyCD.SDK": "[3.0.0-alpha.68, 3.0.0-alpha.68]"
+          "SkyCD.SDK": "[3.0.0-alpha.68, 3.0.0-alpha.68]",
+          "SkyCD.Text.Formatting": "[1.0.0, 1.0.0]"
         }
       }
     }
