@@ -326,13 +326,16 @@ public static class GCstarHierarchyBuilder
             return 0L;
         }
 
-        var multiplier = 1L;
-        if (TryGetField(fields, "installationsizeunit", out var unit))
+        TryGetField(fields, "installationsizeunit", out var unit);
+        var bytes = unit.Trim().ToLowerInvariant() switch
         {
-            multiplier = UnitMultiplier(unit);
-        }
+            "kb" or "k" or "kib" => size.Kilobytes().Bytes,
+            "mb" or "m" or "mib" => size.Megabytes().Bytes,
+            "gb" or "g" or "gib" => size.Gigabytes().Bytes,
+            "tb" or "t" or "tib" => size.Terabytes().Bytes,
+            _ => size
+        };
 
-        var bytes = size * multiplier;
         return bytes > long.MaxValue ? long.MaxValue : (long)bytes;
     }
 
@@ -354,20 +357,6 @@ public static class GCstarHierarchyBuilder
         }
 
         return total;
-    }
-
-    private static long UnitMultiplier(string unit)
-    {
-        var normalized = unit.Trim().ToLowerInvariant();
-        return normalized switch
-        {
-            "b" or "byte" or "bytes" => 1L,
-            "kb" or "k" or "kib" => (long)1.Kilobytes().Bytes,
-            "mb" or "m" or "mib" => (long)1.Megabytes().Bytes,
-            "gb" or "g" or "gib" => (long)1.Gigabytes().Bytes,
-            "tb" or "t" or "tib" => (long)1.Terabytes().Bytes,
-            _ => 1L
-        };
     }
 
     private static bool TryGetField(Dictionary<string, string> fields, string name, out string value)
