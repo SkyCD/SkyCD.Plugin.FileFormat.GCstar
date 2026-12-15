@@ -14,7 +14,7 @@
         <AssemblyTitle>GCstar Collection</AssemblyTitle>
     </PropertyGroup>
     <PropertyGroup>
-        <Version>0.1.5</Version>
+        <Version>0.1.6</Version>
         <PackageId>SkyCD.Plugin.FileFormat.GCstar</PackageId>
         <Description>Import GCstar collection exports.</Description>
         <PackageReadmeFile>README.md</PackageReadmeFile>
