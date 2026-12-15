@@ -13,7 +13,7 @@ public sealed class PluginAssemblyTests
     public void AssemblyExposesTheReaderAndRegistersImportErrorTranslations(string culture)
     {
         Assert.Single(typeof(GCstarPlugin).GetConstructors());
-        var registry = new RecordingTranslationRegistry();
+        var registry = new RecordingTranslationService();
         var reader = Assert.IsAssignableFrom<IFileReader>(new GCstarPlugin(registry));
         Assert.False(reader.SupportedFormat.CanWrite);
         Assert.IsNotAssignableFrom<IFileWriter>(reader);

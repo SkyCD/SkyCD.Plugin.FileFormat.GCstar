@@ -16,7 +16,7 @@ namespace SkyCD.Plugin.FileFormat.GCstar.Tests;
 
 public sealed class GCstarDetectionTests
 {
-    private readonly GCstarPlugin plugin = new(new RecordingTranslationRegistry());
+    private readonly GCstarPlugin plugin = new(new RecordingTranslationService());
 
     private static MemoryStream ToStream(string xml) =>
         new(Encoding.UTF8.GetBytes(xml));

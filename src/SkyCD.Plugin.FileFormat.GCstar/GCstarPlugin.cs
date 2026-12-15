@@ -1,3 +1,4 @@
+using SkyCD.SDK.Services;
 using SkyCD.SDK.Localization;
 using SkyCD.SDK.Capabilities.Catalog;
 using System.Runtime.CompilerServices;
@@ -16,7 +17,7 @@ namespace SkyCD.Plugin.FileFormat.GCstar;
 /// </summary>
 public sealed class GCstarPlugin : IFileReader, IContentAwareFileFormatCapability
 {
-    public GCstarPlugin(ITranslationRegistry registry)
+    public GCstarPlugin(ITranslationService registry)
     {
         ArgumentNullException.ThrowIfNull(registry);
         registry.RegisterCatalog(new EmbeddedTranslationCatalog(typeof(GCstarPlugin).Assembly,
