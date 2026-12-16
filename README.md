@@ -60,7 +60,8 @@ and no window of its own.
   - `Favourite`, `Case`, `Manual` and `Exclusive`, stored as `true` or `false`.
   - Cover pictures in `Cover`, `CoverUrl`, `BoxPic`, `BackPic`, `FrontPic`, `Picture`, `ImageFile`,
     `Screenshot1` and `Screenshot2`, kept as the file name or web address the collection recorded.
-    The first picture found is also copied into `Image`, which is the field a preview looks for.
+    The first picture the collection offers is also copied into an `Image` field, so an entry that has
+    any picture at all has one easy to find.
 - **Lists instead of one long text**: `Tags` splits on commas, and any value written with " / "
   separates into its parts, so a `Genre` of `Action / Sci-Fi` arrives as two values.
 - **Dates kept and tidied**: a date stays as the collection wrote it and gains a `Normalized` twin in
@@ -84,7 +85,7 @@ and no window of its own.
 - **Files that are not a collection**: a file whose top level element is not `<collection>`, an item
   written inside another item, a file that declares its own document type, or a collection that holds
   no usable items at all, produces an error message instead of a half imported catalog.
-- **Very large files**: a collection with more than one million items, more than 256 million
+- **Very large files**: a collection with more than one million items, more than 268 million
   characters of text, or content nested deeper than 256 levels is rejected with an error rather than
   imported.
 
