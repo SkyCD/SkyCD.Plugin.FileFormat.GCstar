@@ -95,7 +95,7 @@ public sealed class GCstarPlugin : IFileReader, IContentAwareFileFormatCapabilit
                 ParentId = (string?)row["parentId"],
                 Size = Convert.ToInt64(row["sizeBytes"], System.Globalization.CultureInfo.InvariantCulture),
                 ChildrenCount = Convert.ToInt64(row.GetValueOrDefault("childrenCount"), System.Globalization.CultureInfo.InvariantCulture),
-                Properties = (IReadOnlyDictionary<string, object?>)row["properties"]!
+                Properties = new SkyCD.SDK.Properties.PropertiesCollection((IReadOnlyDictionary<string, object?>)row["properties"]!)
             };
         }
     }
