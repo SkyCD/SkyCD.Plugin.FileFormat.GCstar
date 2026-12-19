@@ -1,4 +1,6 @@
+using SkyCD.Testing;
 using System.Linq;
+using SkyCD.SDK.Models;
 using SkyCD.SDK.Capabilities.Catalog;
 using SkyCD.Plugin.FileFormat.GCstar.Exceptions;
 using System;
@@ -99,18 +101,19 @@ public sealed class GCstarDetectionTests
     [Fact]
     public async Task ReadAsync_MoviesFixtureReturnsRecordsAndSummary()
     {
-        var result = plugin.ReadAsync(FixturePath("movies.gcs"));
-        var rows = await result.Records.ToListAsync();
+        using var result = new InMemoryCatalogRepository();
+        await plugin.ReadAsync(FixturePath("movies.gcs"), result);
+        var rows = await result.Items.GetAll().ToListAsync();
 
         Assert.Equal(2, rows.Count);
         Assert.All(rows, row =>
         {
-            Assert.Equal(CatalogRecordKind.File, row.Kind);
+            Assert.Equal(CatalogItemKind.File, row.Kind);
             Assert.Null(row.ParentId);
         });
-        var collection = Assert.IsAssignableFrom<IReadOnlyDictionary<string, object?>>(result.Metadata["gcstar.collection"]);
+        var collection = Assert.IsAssignableFrom<IReadOnlyDictionary<string, object?>>(result.Properties["gcstar.collection"]);
         Assert.Equal("My Movies", collection["name"]);
-        Assert.IsType<GCstarImportSummary>(result.Metadata["importSummary"]);
+        Assert.IsType<GCstarImportSummary>(result.Properties["importSummary"]);
     }
 
     [Theory]
@@ -119,8 +122,8 @@ public sealed class GCstarDetectionTests
     [InlineData("empty.gcs", typeof(GCstarEmptyReportException))]
     public async Task ReadAsync_PreservesTypedImportFailures(string fileName, Type exceptionType)
     {
-        var result = plugin.ReadAsync(FixturePath(fileName));
-        await Assert.ThrowsAsync(exceptionType, async () => await result.Records.ToListAsync());
+        using var result = new InMemoryCatalogRepository();
+        await Assert.ThrowsAsync(exceptionType, () => plugin.ReadAsync(FixturePath(fileName), result));
     }
 
     private static string FixturePath(string name) =>
