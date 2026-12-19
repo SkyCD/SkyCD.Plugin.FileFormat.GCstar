@@ -11,12 +11,12 @@
         <Nullable>enable</Nullable>
         <Company>SkyCD</Company>
         <Authors>SkyCD</Authors>
-        <AssemblyTitle>GCstar Collection</AssemblyTitle>
+        <AssemblyTitle>GCstar Fileformats (readonly)</AssemblyTitle>
     </PropertyGroup>
     <PropertyGroup>
         <Version>0.1.6</Version>
         <PackageId>SkyCD.Plugin.FileFormat.GCstar</PackageId>
-        <Description>Import GCstar collection exports.</Description>
+        <Description>Open GCstar collection exports in read-only mode.</Description>
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
         <PackageProjectUrl>https://github.com/SkyCD/SkyCD.Plugin.FileFormat.GCstar</PackageProjectUrl>

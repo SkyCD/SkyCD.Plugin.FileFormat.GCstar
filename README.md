@@ -4,13 +4,13 @@
 [![Downloads](https://img.shields.io/github/downloads/SkyCD/SkyCD.Plugin.FileFormat.GCstar/total?style=flat-square)](https://github.com/SkyCD/SkyCD.Plugin.FileFormat.GCstar/releases)
 [![SkyCD v3.0+](https://img.shields.io/badge/SkyCD-v3.0%2B-blue?style=flat-square)](https://github.com/SkyCD/SkyCD/releases)
 
-# GCstar
+# GCstar Fileformats (readonly)
 
 This plugin lets SkyCD open the collection files saved by [GCstar](https://gitlab.com/GCstar/GCstar),
 a free program that keeps one list of the things you own, such as movies, books or games, so you can
 search it later. With the plugin installed, such a file opens as an ordinary SkyCD catalog: you can
 browse the entries, search them by name, and read the details GCstar stored, such as ratings, tags,
-cover images and the lending notes that say who borrowed an item. Importing is read-only: SkyCD never
+cover images and the lending notes that say who borrowed an item. Opening is read-only: SkyCD never
 changes the file you picked and cannot save this collection format back.
 
 ## Installation
@@ -18,7 +18,7 @@ changes the file you picked and cannot save this collection format back.
 ### From the SkyCD marketplace (recommended)
 
 1. Open SkyCD and go to **Options → Plugins**.
-2. Search for "GCstar" in the marketplace and choose **Install**.
+2. Search for "GCstar Fileformats (readonly)" in the marketplace and choose **Install**.
 3. SkyCD activates the plugin; restart is not required.
 
 ### Manual installation
