@@ -14,7 +14,7 @@
         <AssemblyTitle>GCstar Fileformats (readonly)</AssemblyTitle>
     </PropertyGroup>
     <PropertyGroup>
-        <Version>0.1.6</Version>
+        <Version>0.1.7</Version>
         <PackageId>SkyCD.Plugin.FileFormat.GCstar</PackageId>
         <Description>Open GCstar collection exports in read-only mode.</Description>
         <PackageReadmeFile>README.md</PackageReadmeFile>

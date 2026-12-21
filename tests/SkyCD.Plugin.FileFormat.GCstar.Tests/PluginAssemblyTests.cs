@@ -1,5 +1,6 @@
 using System.Linq;
-using SkyCD.SDK.Capabilities.FileFormats;
+using SkyCD.SDK.FileFormats.Reading;
+using SkyCD.SDK.FileFormats.Writing;
 using SkyCD.SDK.Localization;
 using Xunit;
 
@@ -14,9 +15,9 @@ public sealed class PluginAssemblyTests
     {
         Assert.Single(typeof(GCstarPlugin).GetConstructors());
         var registry = new RecordingTranslationService();
-        var reader = Assert.IsAssignableFrom<IFileReader>(new GCstarPlugin(registry));
+        var reader = Assert.IsAssignableFrom<IFileReaderCapability>(new GCstarPlugin(registry));
         Assert.False(reader.SupportedFormat.CanWrite);
-        Assert.IsNotAssignableFrom<IFileWriter>(reader);
+        Assert.IsNotAssignableFrom<IFileWriterCapability>(reader);
 
         var catalog = Assert.IsType<EmbeddedTranslationCatalog>(registry.Catalog);
         var yaml = Assert.IsType<string>(catalog.GetCatalog(culture));
