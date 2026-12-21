@@ -1,14 +1,16 @@
 using System.Threading.Tasks;
-using SkyCD.SDK.Services;
-using SkyCD.SDK.Models;
 using SkyCD.SDK.Localization;
-using SkyCD.SDK.Capabilities.Catalog;
+using SkyCD.SDK.Database.Catalog;
+using SkyCD.SDK.Database.Catalog.Items;
+
 using System.Runtime.CompilerServices;
 using System.Collections.Generic;
 using System;
 using System.IO;
 using System.Threading;
-using SkyCD.SDK.Capabilities.FileFormats;
+using SkyCD.SDK.FileFormats;
+using SkyCD.SDK.FileFormats.Detection;
+using SkyCD.SDK.FileFormats.Reading;
 using SkyCD.Plugin.FileFormat.GCstar.Import;
 using SkyCD.Plugin.FileFormat.GCstar.Parsing;
 
@@ -17,7 +19,7 @@ namespace SkyCD.Plugin.FileFormat.GCstar;
 /// <summary>
 /// File format capability plugin for importing GCstar collection exports (read-only).
 /// </summary>
-public sealed class GCstarPlugin : IFileReader, IContentAwareFileFormatCapability
+public sealed class GCstarPlugin : IFileReaderCapability, IContentAwareFileFormatCapability
 {
     public GCstarPlugin(ITranslationService registry)
     {
@@ -101,7 +103,7 @@ public sealed class GCstarPlugin : IFileReader, IContentAwareFileFormatCapabilit
                 ParentId = (string?)row["parentId"],
                 Size = Convert.ToInt64(row["sizeBytes"], System.Globalization.CultureInfo.InvariantCulture),
                 ChildrenCount = Convert.ToInt64(row.GetValueOrDefault("childrenCount"), System.Globalization.CultureInfo.InvariantCulture),
-                Properties = new SkyCD.SDK.Properties.PropertiesCollection((IReadOnlyDictionary<string, object?>)row["properties"]!)
+                Properties = new SkyCD.SDK.Database.Catalog.Properties.PropertiesCollection((IReadOnlyDictionary<string, object?>)row["properties"]!)
             };
         }
     }

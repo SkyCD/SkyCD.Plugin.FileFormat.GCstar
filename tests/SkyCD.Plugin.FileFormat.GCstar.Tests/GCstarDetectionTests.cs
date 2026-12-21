@@ -1,14 +1,14 @@
 using SkyCD.Testing;
 using System.Linq;
-using SkyCD.SDK.Models;
-using SkyCD.SDK.Capabilities.Catalog;
+using SkyCD.SDK.Database.Catalog.Items;
+
 using SkyCD.Plugin.FileFormat.GCstar.Exceptions;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.FileFormats;
+
 using SkyCD.Plugin.FileFormat.GCstar;
 using Xunit;
 using SkyCD.Plugin.FileFormat.GCstar.Models;
